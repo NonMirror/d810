@@ -4,14 +4,22 @@ import json
 import logging
 import idaapi
 import ida_kernwin
-from PyQt5 import QtCore, QtWidgets, QtGui
+try:
+    from PySide6 import QtCore, QtWidgets, QtGui
+except ImportError:
+    try:
+        from PyQt5 import QtCore, QtWidgets, QtGui
+    except (ImportError, NotImplementedError):
+        QtCore = QtWidgets = QtGui = None
+
+_QDialogBase = QtWidgets.QDialog if QtWidgets is not None else object
 
 from d810.conf import ProjectConfiguration, RuleConfiguration
 
 logger = logging.getLogger('D810.ui')
 
 
-class PluginConfigurationFileForm_t(QtWidgets.QDialog):
+class PluginConfigurationFileForm_t(_QDialogBase):
     def __init__(self, parent, state):
         logger.debug("Initializing PluginConfigurationFileForm_t")
         super().__init__(parent)
@@ -86,7 +94,7 @@ class PluginConfigurationFileForm_t(QtWidgets.QDialog):
         self.accept()
 
 
-class EditConfigurationFileForm_t(QtWidgets.QDialog):
+class EditConfigurationFileForm_t(_QDialogBase):
     def __init__(self, parent, state):
         logger.debug("Initializing EditConfigurationFileForm_t")
         super().__init__(parent)
@@ -476,7 +484,7 @@ class D810ConfigForm_t(ida_kernwin.PluginForm):
         logger.debug("Calling _internal_config_creation")
         editdlg = EditConfigurationFileForm_t(self.parent, self.state)
         editdlg.update_form(description, start_ins_rules, start_blk_rules, path)
-        if editdlg.exec_() == QtWidgets.QDialog.Accepted:
+        if editdlg.exec() == QtWidgets.QDialog.Accepted:
             new_config = ProjectConfiguration(editdlg.config_path, editdlg.config_description, editdlg.config_ins_rules, editdlg.config_blk_rules)
             new_config.save()
             if old_conf is None:
@@ -503,7 +511,7 @@ class D810ConfigForm_t(ida_kernwin.PluginForm):
 
     def _configure_plugin(self):
         editdlg = PluginConfigurationFileForm_t(self.parent, self.state)
-        if editdlg.exec_() == QtWidgets.QDialog.Accepted:
+        if editdlg.exec() == QtWidgets.QDialog.Accepted:
             return
         return
 

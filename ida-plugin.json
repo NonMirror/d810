@@ -1,0 +1,26 @@
+{
+  "IDAMetadataDescriptorVersion": 1,
+  "plugin": {
+    "name": "D-810",
+    "version": "0.1.0",
+    "entryPoint": "D810.py",
+    "description": "Hex-Rays microcode deobfuscation plugin (OLLVM unflattening, opaque predicates, MBA) patched for IDA Pro 9.5",
+    "license": "LGPL-3.0",
+    "authors": [
+      {
+        "name": "eShard",
+        "email": "contact@eshard.com"
+      }
+    ],
+    "urls": {
+      "repository": "https://github.com/NonMirror/d810"
+    },
+    "idaVersions": ">=9.0",
+    "platforms": [
+      "linux-x86_64",
+      "windows-x86_64",
+      "macos-x86_64",
+      "macos-aarch64"
+    ]
+  }
+}

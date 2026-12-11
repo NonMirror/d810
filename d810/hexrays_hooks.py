@@ -89,7 +89,7 @@ class InstructionOptimizerManager(optinsn_t):
         self.add_optimizer(EarlyOptimizer(DEFAULT_OPTIMIZATION_EARLY_MATURITIES, log_dir=self.manager.log_dir))
         self.analyzer = InstructionAnalyzer(DEFAULT_ANALYZER_MATURITIES, log_dir=self.manager.log_dir)
 
-    def func(self, blk: mblock_t, ins: minsn_t) -> bool:
+    def func(self, blk: mblock_t, ins: minsn_t, optflags: int = 0) -> int:
         self.log_info_on_input(blk, ins)
         try:
             optimization_performed = self.optimize(blk, ins)
@@ -104,14 +104,14 @@ class InstructionOptimizerManager(optinsn_t):
                     blk.mark_lists_dirty()
                     blk.mba.verify(True)
 
-            return optimization_performed
+            return 1 if optimization_performed else 0
         except RuntimeError as e:
             optimizer_logger.error("RuntimeError while optimizing ins {0} with {1}: {2}"
                                    .format(format_minsn_t(ins), self._last_optimizer_tried, e))
         except D810Exception as e:
             optimizer_logger.error("D810Exception while optimizing ins {0} with {1}: {2}"
                                    .format(format_minsn_t(ins), self._last_optimizer_tried, e))
-        return False
+        return 0
 
     def reset_rule_usage_statistic(self):
         self.optimizer_usage_info = {}
@@ -196,8 +196,8 @@ class InstructionVisitorManager(minsn_visitor_t):
         super().__init__()
         self.instruction_optimizer = optimizer
 
-    def visit_minsn(self) -> bool:
-        return self.instruction_optimizer.optimize(self.blk, self.curins)
+    def visit_minsn(self) -> int:
+        return 1 if self.instruction_optimizer.optimize(self.blk, self.curins) else 0
 
 
 class BlockOptimizerManager(optblock_t):
@@ -210,10 +210,10 @@ class BlockOptimizerManager(optblock_t):
         self.current_maturity = None
         self.cfg_rules_usage_info = {}
 
-    def func(self, blk: mblock_t):
+    def func(self, blk: mblock_t) -> int:
         self.log_info_on_input(blk)
         nb_patch = self.optimize(blk)
-        return nb_patch
+        return int(nb_patch or 0)
 
     def reset_rule_usage_statistic(self):
         self.cfg_rules_usage_info = {}

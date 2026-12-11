@@ -1,7 +1,12 @@
 import os
+import sys
 import idaapi
 import ida_hexrays
 import ida_kernwin
+
+_D810_PLUGIN_DIR = os.path.dirname(os.path.realpath(__file__))
+if _D810_PLUGIN_DIR not in sys.path:
+    sys.path.insert(0, _D810_PLUGIN_DIR)
 
 
 from d810.conf import D810Configuration
